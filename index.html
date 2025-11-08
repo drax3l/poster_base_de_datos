@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Póster: Bases de Datos Vectoriales</title>
+    <style>
+        /* Estilos generales */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .poster-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            overflow: hidden;
+            transform: translateY(20px);
+            opacity: 0;
+            animation: fadeInUp 1s ease-out forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        /* Encabezado */
+        .header {
+            background: linear-gradient(135deg, #1a237e, #283593, #3949ab);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            animation: pulse 8s infinite linear;
+        }
+        
+        @keyframes pulse {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            animation: textGlow 3s infinite alternate;
+        }
+        
+        @keyframes textGlow {
+            from { text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3); }
+            to { text-shadow: 2px 2px 8px rgba(255, 255, 255, 0.3); }
+        }
+        
+        .header h2 {
+            font-size: 1.5rem;
+            font-weight: normal;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+        
+        .header .code {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 8px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            margin-bottom: 15px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .header .code:hover {
+            transform: scale(1.05);
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .header .subject {
+            font-style: italic;
+            margin-bottom: 5px;
+            opacity: 0.9;
+        }
+        
+        /* Autores */
+        .authors {
+            background: linear-gradient(to right, #e8eaf6, #c5cae9);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #9fa8da;
+        }
+        
+        .authors h3 {
+            margin-bottom: 15px;
+            color: #283593;
+            font-size: 1.5rem;
+        }
+        
+        .authors-list {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .author {
+            background-color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            transform: translateY(0);
+            cursor: pointer;
+        }
+        
+        .author:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+            background-color: #283593;
+            color: white;
+        }
+        
+        /* Contenido principal */
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            padding: 40px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            opacity: 0;
+            transform: translateX(-20px);
+            animation: slideIn 0.8s ease-out forwards;
+        }
+        
+        .section:nth-child(even) {
+            transform: translateX(20px);
+        }
+        
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .section-title {
+            background: linear-gradient(to right, #283593, #3949ab);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px 8px 0 0;
+            margin-bottom: 0;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .section-title:hover {
+            background: linear-gradient(to right, #3949ab, #5c6bc0);
+            padding-left: 25px;
+        }
+        
+        .section-title::before {
+            content: "▶";
+            margin-right: 10px;
+            font-size: 0.8rem;
+            transition: transform 0.3s;
+        }
+        
+        .section-title.active::before {
+            transform: rotate(90deg);
+        }
+        
+        .section-content {
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 0 0 8px 8px;
+            min-height: 150px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+        }
+        
+        .section.collapsed .section-content {
+            max-height: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+            overflow: hidden;
+        }
+        
+        /* Área de imágenes con efectos hover */
+        .image-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .image-box {
+            position: relative;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            transform: scale(1);
+        }
+        
+        .image-box:hover {
+            transform: scale(1.05) translateY(-8px);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.25);
+            z-index: 10;
+        }
+        
+        .integrated-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+            transition: all 0.5s ease;
+            filter: brightness(0.9);
+        }
+        
+        .image-box:hover .integrated-image {
+            transform: scale(1.1);
+            filter: brightness(1);
+        }
+        
+        .image-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.8) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 20px;
+            opacity: 1;
+            transition: all 0.4s ease;
+        }
+        
+        .image-box:hover .image-overlay {
+            background: linear-gradient(to bottom, transparent 20%, rgba(40, 53, 147, 0.85) 100%);
+        }
+        
+        .image-caption {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+            transform: translateY(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .image-box:hover .image-caption {
+            transform: translateY(-5px);
+        }
+        
+        .image-description {
+            color: rgba(255,255,255,0.9);
+            font-size: 0.9rem;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+        
+        .image-box:hover .image-description {
+            max-height: 60px;
+        }
+        
+        .click-indicator {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.9);
+            color: #283593;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+        
+        .image-box:hover .click-indicator {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Modal para información detallada */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+        
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 800px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            transform: scale(0.8);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+            max-height: 90vh;
+        }
+        
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+        
+        .modal-header {
+            background: linear-gradient(to right, #283593, #3949ab);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .modal-close:hover {
+            transform: scale(1.2);
+        }
+        
+        .modal-body {
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            overflow-y: auto;
+        }
+        
+        @media (min-width: 768px) {
+            .modal-body {
+                flex-direction: row;
+            }
+        }
+        
+        .modal-image {
+            width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+        }
+        
+        @media (min-width: 768px) {
+            .modal-image {
+                width: 40%;
+                max-height: none;
+            }
+        }
+        
+        .modal-text {
+            padding: 25px;
+            flex: 1;
+        }
+        
+        .modal-text h3 {
+            color: #283593;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .modal-text p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        .modal-features {
+            list-style-type: none;
+            margin-top: 15px;
+        }
+        
+        .modal-features li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .modal-features li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #4caf50;
+            font-weight: bold;
+        }
+        
+        /* Referencias */
+        .references {
+            background: linear-gradient(to right, #e8eaf6, #c5cae9);
+            padding: 25px;
+            border-top: 2px solid #9fa8da;
+        }
+        
+        .references h3 {
+            margin-bottom: 20px;
+            color: #283593;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+        
+        .references-list {
+            list-style-type: none;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .references-list li {
+            margin-bottom: 10px;
+            padding: 10px 15px 10px 30px;
+            position: relative;
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+        }
+        
+        .references-list li:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .references-list li:before {
+            content: "📚";
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        /* Pie de página */
+        .footer {
+            background: linear-gradient(135deg, #1a237e, #283593);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .footer::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            animation: shimmer 3s infinite linear;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        /* Botón de modo de presentación */
+        .presentation-mode-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(to right, #283593, #3949ab);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+            z-index: 100;
+            font-weight: bold;
+        }
+        
+        .presentation-mode-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .header h2 {
+                font-size: 1.2rem;
+            }
+            
+            .references-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .section {
+                transform: translateY(20px) !important;
+            }
+        }
+        
+        /* Efectos de partículas */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Efecto de partículas -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- Botón de modo presentación -->
+    <button class="presentation-mode-btn" id="presentationBtn">Modo Presentación</button>
+    
+    <!-- Modal para información detallada -->
+    <div class="modal" id="imageModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">Título del Modal</div>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <img src="" alt="" class="modal-image" id="modalImage">
+                <div class="modal-text" id="modalText">
+                    <!-- El contenido se llena dinámicamente con JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="poster-container" id="poster">
+        <!-- Encabezado -->
+        <div class="header">
+            <div class="header-content">
+                <h1>Bases de Datos Vectoriales</h1>
+                <h2>Almacenamiento y consulta eficiente de datos multidimensionales</h2>
+                <div class="code">Código: BDV-2024</div>
+                <div class="subject">Asignatura: Modelado de Bases de Datos Avanzadas</div>
+                <div class="subject">Docente: Mg. Ariadna Palomino Cahuaya</div>
+                <div class="subject">Línea de investigación: Sistemas de Información Avanzados</div>
+            </div>
+        </div>
+        
+        <!-- Autores -->
+        <div class="authors">
+            <h3>Autores</h3>
+            <div class="authors-list">
+                <div class="author">ANDIA PALOMINO RODRIGO - 023100172B</div>
+                <div class="author">QUISPE SIERRA ALEX JEANPIER - 022200823F</div>
+            </div>
+        </div>
+        
+        <!-- Contenido principal -->
+        <div class="content">
+            <!-- Columna izquierda -->
+            <div class="left-column">
+                <!-- Introducción -->
+                <div class="section">
+                    <div class="section-title">Introducción</div>
+                    <div class="section-content">
+                        <p>Las bases de datos vectoriales representan un paradigma emergente en el almacenamiento y recuperación de datos, especialmente diseñado para manejar información multidimensional como embeddings, representaciones de texto, imágenes y audio.</p>
+                        <p>A diferencia de las bases de datos relacionales tradicionales, las bases vectoriales utilizan técnicas de búsqueda por similitud que permiten consultas basadas en contenido semántico en lugar de valores exactos.</p>
+                        <p>Este proyecto explora los fundamentos, arquitectura y aplicaciones prácticas de las bases de datos vectoriales en el contexto de sistemas de información modernos.</p>
+                    </div>
+                </div>
+                
+                <!-- Objetivos -->
+                <div class="section">
+                    <div class="section-title">Objetivos</div>
+                    <div class="section-content">
+                        <ol>
+                            <li>Analizar los principios fundamentales de las bases de datos vectoriales.</li>
+                            <li>Implementar un prototipo de base de datos vectorial para un caso de uso específico.</li>
+                            <li>Evaluar el rendimiento de consultas por similitud en comparación con métodos tradicionales.</li>
+                            <li>Documentar las mejores prácticas para el diseño e implementación de bases vectoriales.</li>
+                        </ol>
+                    </div>
+                </div>
+                
+                <!-- Metodología -->
+                <div class="section">
+                    <div class="section-title">Metodología</div>
+                    <div class="section-content">
+                        <p>Se ha utilizado una metodología de investigación aplicada que combina:</p>
+                        <ul>
+                            <li>Revisión sistemática de literatura sobre bases de datos vectoriales.</li>
+                            <li>Diseño e implementación de un prototipo utilizando tecnologías como Pinecone, Weaviate o Chroma.</li>
+                            <li>Evaluación de rendimiento mediante pruebas de consulta con datasets específicos.</li>
+                            <li>Análisis comparativo con enfoques de bases de datos tradicionales.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Columna derecha -->
+            <div class="right-column">
+                <!-- Resultados -->
+                <div class="section">
+                    <div class="section-title">Resultados</div>
+                    <div class="section-content">
+                        <p>Los principales resultados obtenidos incluyen:</p>
+                        <ul>
+                            <li>Implementación exitosa de un sistema de búsqueda por similitud para documentos textuales.</li>
+                            <li>Reducción del tiempo de respuesta en consultas semánticas en comparación con métodos tradicionales.</li>
+                            <li>Arquitectura escalable que permite el procesamiento de grandes volúmenes de datos vectoriales.</li>
+                            <li>Documentación técnica que facilita la adopción de estas tecnologías en proyectos reales.</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Imágenes con efectos hover -->
+                <div class="section">
+                    <div class="section-title">Visualizaciones</div>
+                    <div class="section-content">
+                        <div class="image-container">
+                            <!-- IMAGEN 1: CAMBIA EL src CON TU RUTA -->
+                            <div class="image-box" data-modal="modal1">
+                                <img src="a_vectorial.jpg" 
+                                     alt="Arquitectura de Base de Datos Vectorial" 
+                                     class="integrated-image">
+                                <div class="image-overlay">
+                                    <div class="image-caption">Arquitectura Vectorial</div>
+                                    <div class="image-description">Estructura y componentes de una base de datos vectorial moderna</div>
+                                </div>
+                                <div class="click-indicator">Haz clic para más información</div>
+                            </div>
+                            
+                            <!-- IMAGEN 2: CAMBIA EL src CON TU RUTA -->
+                            <div class="image-box" data-modal="modal2">
+                                <img src="b_similitud.jpg" 
+                                     alt="Búsqueda por Similitud Vectorial" 
+                                     class="integrated-image">
+                                <div class="image-overlay">
+                                    <div class="image-caption">Búsqueda por Similitud</div>
+                                    <div class="image-description">Algoritmos de búsqueda aproximada en espacios vectoriales</div>
+                                </div>
+                                <div class="click-indicator">Haz clic para más información</div>
+                            </div>
+                            
+                            <!-- IMAGEN 3: CAMBIA EL src CON TU RUTA -->
+                            <div class="image-box" data-modal="modal3">
+                                <img src="aplicaciones.jpg" 
+                                     alt="Aplicaciones de Bases Vectoriales" 
+                                     class="integrated-image">
+                                <div class="image-overlay">
+                                    <div class="image-caption">Aplicaciones Prácticas</div>
+                                    <div class="image-description">Casos de uso en IA, recomendación y búsqueda semántica</div>
+                                </div>
+                                <div class="click-indicator">Haz clic para más información</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Conclusiones -->
+                <div class="section">
+                    <div class="section-title">Conclusiones</div>
+                    <div class="section-content">
+                        <ol>
+                            <li>Las bases de datos vectoriales ofrecen capacidades únicas para búsquedas semánticas y por similitud.</li>
+                            <li>Su implementación requiere considerar aspectos específicos como la dimensionalidad de los vectores y los algoritmos de búsqueda.</li>
+                            <li>Estas tecnologías son especialmente útiles en aplicaciones de IA, sistemas de recomendación y búsqueda de contenido multimedia.</li>
+                            <li>El rendimiento de las bases vectoriales depende críticamente de la calidad de los embeddings utilizados.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Referencias -->
+        <div class="references">
+            <h3>Referencias</h3>
+            <ul class="references-list">
+                <li>Hussein, D. (2024). Evaluating aggregate functions and machine learning integration: A comparative analysis of performance, security, and NoSQL connectivity in Oracle, SQL Server, and MySQL. UHD Journal of Science and Technology, 8(2), 7-23.</li>
+                <li>Wisborg, J. (2021). MySQL Concurrency: Locking and Transactions for MySQL Developers and DBAs. Berkeley: Apress.</li>
+                <li>Pettit, T., & Cosentino, S. (2021). The MySQL Workshop: A Practical Guide to Working with Data. Packt Publishing.</li>
+                <li>Postigo, A. (2022). Gestión de bases de datos. España: Paraninfo.</li>
+                <li>Kroenke, D., Auer, D., Vandenberg, S. & Yoder, R. (2020). Database Concepts. New York: Pearson.</li>
+            </ul>
+        </div>
+        
+        <!-- Pie de página -->
+        <div class="footer">
+            Feria de trabajos/proyectos de fin de semestre FIA 2024-II (formato DGI/VRIN adaptado)
+        </div>
+    </div>
+
+    <script>
+        // Datos para los modales - TAMBIÉN CAMBIA LAS RUTAS DE IMAGEN AQUÍ
+        const modalData = {
+            modal1: {
+                title: "Arquitectura de Bases de Datos Vectoriales",
+                image: "a_vectorial.jpg", // CAMBIA CON TU RUTA
+                content: `
+                    <h3>Componentes Principales</h3>
+                    <p>Las bases de datos vectoriales están compuestas por varios elementos clave que trabajan en conjunto para permitir búsquedas eficientes por similitud:</p>
+                    <ul class="modal-features">
+                        <li><strong>Vector Index:</strong> Índices especializados para búsqueda aproximada de vecinos más cercanos (ANN)</li>
+                        <li><strong>Embedding Models:</strong> Modelos que transforman datos en representaciones vectoriales</li>
+                        <li><strong>Query Engine:</strong> Motor de consultas optimizado para operaciones vectoriales</li>
+                        <li><strong>Metadata Storage:</strong> Almacenamiento para metadatos asociados a los vectores</li>
+                    </ul>
+                    <p>Esta arquitectura permite procesar consultas semánticas complejas en tiempo real, incluso con millones de vectores de alta dimensionalidad.</p>
+                `
+            },
+            modal2: {
+                title: "Búsqueda por Similitud Vectorial",
+                image: "b_similitud.jpg", // CAMBIA CON TU RUTA
+                content: `
+                    <h3>Algoritmos de Búsqueda Aproximada</h3>
+                    <p>La búsqueda por similitud vectorial utiliza algoritmos especializados para encontrar los vectores más similares a un vector de consulta:</p>
+                    <ul class="modal-features">
+                        <li><strong>HNSW (Hierarchical Navigable Small World):</strong> Algoritmo basado en grafos que ofrece alto rendimiento</li>
+                        <li><strong>IVF (Inverted File Index):</strong> Divide el espacio vectorial en clusters para búsquedas más rápidas</li>
+                        <li><strong>PQ (Product Quantization):</strong> Técnica de compresión que reduce el uso de memoria</li>
+                        <li><strong>LSH (Locality-Sensitive Hashing):</strong> Hash functions que preservan la similitud</li>
+                    </ul>
+                    <p>Estos algoritmos permiten encontrar resultados relevantes en milisegundos, incluso en conjuntos de datos masivos.</p>
+                `
+            },
+            modal3: {
+                title: "Aplicaciones Prácticas de Bases Vectoriales",
+                image: "aplicaciones.jpg", // CAMBIA CON TU RUTA
+                content: `
+                    <h3>Casos de Uso en la Industria</h3>
+                    <p>Las bases de datos vectoriales están revolucionando múltiples áreas de aplicación:</p>
+                    <ul class="modal-features">
+                        <li><strong>Sistemas de Recomendación:</strong> Encuentran productos o contenido similar basado en preferencias</li>
+                        <li><strong>Búsqueda Semántica:</strong> Permiten búsquedas por significado en lugar de palabras clave</li>
+                        <li><strong>Detección de Similitud:</strong> Identifican contenido duplicado o plagiado</li>
+                        <li><strong>Análisis de Imágenes:</strong> Encuentran imágenes visualmente similares</li>
+                        <li><strong>Chatbots y Asistentes:</strong> Mejoran la recuperación de información contextual</li>
+                    </ul>
+                    <p>Estas aplicaciones demuestran la versatilidad y potencia de las bases de datos vectoriales en escenarios del mundo real.</p>
+                `
+            }
+        };
+
+        // Función para abrir modal
+        function openModal(modalId) {
+            const modal = document.getElementById('imageModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalImage = document.getElementById('modalImage');
+            const modalText = document.getElementById('modalText');
+            
+            const data = modalData[modalId];
+            
+            if (data) {
+                modalTitle.textContent = data.title;
+                modalImage.src = data.image;
+                modalImage.alt = data.title;
+                modalText.innerHTML = data.content;
+                
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        // Función para cerrar modal
+        function closeModal() {
+            const modal = document.getElementById('imageModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Crear partículas flotantes
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 20;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Tamaño aleatorio
+                const size = Math.random() * 10 + 5;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // Posición inicial aleatoria
+                particle.style.left = `${Math.random() * 100}%`;
+                
+                // Duración de animación aleatoria
+                const duration = Math.random() * 20 + 10;
+                particle.style.animationDuration = `${duration}s`;
+                
+                // Retraso aleatorio
+                const delay = Math.random() * 5;
+                particle.style.animationDelay = `${delay}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        // Configurar modo de presentación
+        function setupPresentationMode() {
+            const presentationBtn = document.getElementById('presentationBtn');
+            const poster = document.getElementById('poster');
+            
+            presentationBtn.addEventListener('click', function() {
+                poster.classList.toggle('presentation-mode');
+                
+                if (poster.classList.contains('presentation-mode')) {
+                    presentationBtn.textContent = 'Salir del Modo Presentación';
+                    document.body.style.overflow = 'hidden';
+                    document.documentElement.requestFullscreen().catch(err => {
+                        console.log(`Error al intentar pantalla completa: ${err.message}`);
+                    });
+                } else {
+                    presentationBtn.textContent = 'Modo Presentación';
+                    document.body.style.overflow = 'auto';
+                    if (document.fullscreenElement) {
+                        document.exitFullscreen();
+                    }
+                }
+            });
+        }
+        
+        // Configurar animaciones de secciones
+        function setupSectionAnimations() {
+            const sectionTitles = document.querySelectorAll('.section-title');
+            
+            sectionTitles.forEach(title => {
+                title.addEventListener('click', function() {
+                    const section = this.parentElement;
+                    section.classList.toggle('collapsed');
+                    this.classList.toggle('active');
+                });
+            });
+            
+            // Animación escalonada para las secciones
+            const sections = document.querySelectorAll('.section');
+            sections.forEach((section, index) => {
+                section.style.animationDelay = `${index * 0.2}s`;
+            });
+        }
+        
+        // Inicializar todo cuando el documento esté listo
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            setupPresentationMode();
+            setupSectionAnimations();
+            
+            // Configurar eventos para las imágenes
+            const imageBoxes = document.querySelectorAll('.image-box');
+            imageBoxes.forEach(box => {
+                box.addEventListener('click', function() {
+                    const modalId = this.getAttribute('data-modal');
+                    openModal(modalId);
+                });
+            });
+            
+            // Configurar evento para cerrar modal
+            const modalClose = document.getElementById('modalClose');
+            const modal = document.getElementById('imageModal');
+            
+            modalClose.addEventListener('click', closeModal);
+            
+            // Cerrar modal al hacer clic fuera del contenido
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+            
+            // Cerrar modal con tecla Escape
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
