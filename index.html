@@ -71,6 +71,68 @@
             z-index: 1;
         }
         
+        /* Logos en el header - MEJORADO */
+        .header-logos {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .logo-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo {
+            height: 150px; /* Aumentado el tamaño */
+            width: auto;
+            max-width: 200px;
+            object-fit: contain;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+            background: rgba(255, 255, 255, 0.9); /* Fondo para logos transparentes */
+            padding: 15px;
+            border-radius: 12px;
+        }
+        
+        .logo:hover {
+            transform: scale(1.15) translateY(-5px);
+            filter: drop-shadow(0 8px 20px rgba(255, 255, 255, 0.4));
+            background: rgba(255, 255, 255, 0.95);
+        }
+        
+        .logo-label {
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+            background: rgba(0, 0, 0, 0.3);
+            padding: 5px 12px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .logo-container:hover .logo-label {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .logo-left {
+            margin-right: auto;
+        }
+        
+        .logo-right {
+            margin-left: auto;
+        }
+        
         .header h1 {
             font-size: 3rem;
             margin-bottom: 15px;
@@ -565,6 +627,17 @@
             .section {
                 transform: translateY(20px) !important;
             }
+            
+            .logo {
+                height: 100px;
+                max-width: 150px;
+            }
+            
+            .header-logos {
+                flex-direction: column;
+                gap: 25px;
+                padding: 15px;
+            }
         }
         
         /* Efectos de partículas */
@@ -630,6 +703,21 @@
         <!-- Encabezado -->
         <div class="header">
             <div class="header-content">
+                <!-- Logos en el header - MEJORADO -->
+                <div class="header-logos">
+                    <!-- LOGO IZQUIERDO - CAMBIA LA RUTA -->
+                    <div class="logo-container logo-left">
+                        <img src="l_izquierdo.png" alt="Logo Universidad" class="logo">
+                        <div class="logo-label">Universidad Andina del Cusco</div>
+                    </div>
+                    
+                    <!-- LOGO DERECHO - CAMBIA LA RUTA -->
+                    <div class="logo-container logo-right">
+                        <img src="l_derecho.png" alt="Logo Facultad" class="logo">
+                        <div class="logo-label">Facultad de Ingeniería</div>
+                    </div>
+                </div>
+                
                 <h1>Bases de Datos Vectoriales</h1>
                 <h2>Almacenamiento y consulta eficiente de datos multidimensionales</h2>
                 <div class="code">Código: BDV-2024</div>
